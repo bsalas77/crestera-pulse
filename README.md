@@ -342,14 +342,21 @@ API brings the database structure up to date by itself when it starts:
 
 ```bash
 git pull
-docker compose up -d --build
+docker compose build --pull
+docker compose up -d
 ```
+
+`--pull` fetches the current, patched base images (Node, nginx, Postgres).
+Without it Docker keeps reusing the copies it downloaded on your first
+install, along with any security fixes they are missing. Running the same two
+commands without `git pull` from time to time picks up those fixes too.
 
 If you downloaded a ZIP rather than cloning:
 1. Unzip the new version.
 2. Copy your `.env` and your `import/` files into the new folder.
-3. Run `docker compose up -d --build` from the new folder. It uses the same
-   data as before (the database is stored by Docker, not in the folder).
+3. Run `docker compose build --pull` and then `docker compose up -d` from the
+   new folder. It uses the same data as before (the database is stored by
+   Docker, not in the folder).
 
 ## Troubleshooting
 
