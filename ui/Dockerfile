@@ -15,6 +15,11 @@ RUN npm run build
 RUN node -e "const fs=require('fs');const u=process.env.VITE_API_URL;const o=/^https?:/i.test(u)?' '+new URL(u).origin:'';fs.writeFileSync('security-headers.conf',fs.readFileSync('security-headers.conf.template','utf8').replace(' __API_ORIGIN__',o))"
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine
+# Security fixes the base image has not picked up yet. The image runs as an
+# unprivileged user, so switch to root just for the upgrade.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY --from=build --chmod=0644 /app/nginx.conf.template /etc/nginx/conf.d/default.conf
 COPY --from=build --chmod=0644 /app/security-headers.conf /etc/nginx/conf.d/security-headers.inc
 COPY --from=build /app/dist /usr/share/nginx/html

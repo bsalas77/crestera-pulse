@@ -1,5 +1,10 @@
 FROM postgres:16
 
+# Security fixes the base image has not picked up yet.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 # The init files are copied into the image rather than bind-mounted from the
 # host. A bind mount inherits the host's file permissions, and on a hardened
 # server (umask 027/077) the postgres user cannot read them, so the database
