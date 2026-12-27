@@ -100,6 +100,30 @@ describe("role-gated dashboards", () => {
   });
 });
 
+describe("role-gated raw lists", () => {
+  const allowed: Record<string, string[]> = {
+    "/assets": ["cio", "board"],
+    "/risks": ["cro", "board"],
+    "/controls": ["ciso", "cro", "board"],
+    "/incidents": ["cro", "board"],
+    "/loss-events": ["cro", "board"],
+    "/metrics": ["board"],
+  };
+  const roles = ["ciso", "cio", "cro", "board"] as const;
+  const cases = Object.entries(allowed).flatMap(([path, ok]) => roles.map((role) => [role, path, ok.includes(role)] as const));
+
+  it.each(cases)("%s hitting %s is allowed=%s", async (role, path, ok) => {
+    const token = await loginAs(role);
+    const res = await request(app).get(path).set("Authorization", `Bearer ${token}`);
+    expect(res.status).toBe(ok ? 200 : 403);
+    expect(Array.isArray(res.body)).toBe(ok);
+  });
+
+  it.each(Object.keys(allowed))("%s needs a sign-in", async (path) => {
+    expect((await request(app).get(path)).status).toBe(401);
+  });
+});
+
 describe("GET /dashboard/ciso shape", () => {
   it("returns the expected top-level fields", async () => {
     const token = await loginAs("ciso");

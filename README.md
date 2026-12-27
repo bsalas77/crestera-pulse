@@ -465,7 +465,9 @@ header.
 - `POST /auth/login`: `{ username, password }` → `{ token }`
 - `GET /auth/demo`: `{ demo }`, true while the demo accounts are active
 - `GET /assets`, `/risks`, `/controls`, `/incidents`, `/loss-events`,
-  `/metrics`: paged lists (`?limit=&offset=`, default 100, max 500)
+  `/metrics`: paged lists (`?limit=&offset=`, default 100, max 500). BOARD can
+  read them all; CIO only `/assets`; CISO only `/controls`; CRO `/risks`,
+  `/controls`, `/incidents` and `/loss-events`. Anything else gets a 403
 - `GET /dashboard/ciso`, `/dashboard/cio`, `/dashboard/cro`: that role, or
   BOARD
 - `GET /dashboard/board`: BOARD only
